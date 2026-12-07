@@ -19,7 +19,7 @@
 </div>
 <aside class="analysis-panel">
  <h2>Engine files</h2>
- <div class="file-row"><label>Stockfish JavaScript<input id="engineJs" type="file" accept=".js,text/javascript"></label><label>Stockfish WASM<input id="engineWasm" type="file" accept=".wasm,application/wasm"></label></div>
+ <p class="muted">Stockfish 19 Lite loads automatically. No file selection is needed.</p>
  <p class="muted">The same engine build is started twice in separate workers. Both run locally in this browser.</p>
  <div class="arena-player"><h2>White engine</h2><label>Player name<input id="whiteLabel" value="White · Brilliant Hunter" maxlength="28"></label><label>Brilliant bias <output id="whiteBiasOut">65%</output><input id="whiteBias" type="range" min="0" max="100" value="65"></label></div>
  <div class="arena-player"><h2>Black engine</h2><label>Player name<input id="blackLabel" value="Black · Brilliant Hunter" maxlength="28"></label><label>Brilliant bias <output id="blackBiasOut">65%</output><input id="blackBias" type="range" min="0" max="100" value="65"></label></div>
@@ -40,12 +40,12 @@
 <script>
 (()=> {
  const $=id=>document.getElementById(id), glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}}, values={p:1,n:3,b:3,r:5,q:9,k:0};
- let game=new Chess(),workers=[],wasmUrl=null,jsUrl=null,loaded=false,running=false,thinking=false,moveCount=0,history=[game.fen()],moveRows=[],turnToken=0,flipped=false;
+ let game=new Chess(),workers=[],loaded=false,running=false,thinking=false,moveCount=0,history=[game.fen()],moveRows=[],turnToken=0,flipped=false;
  const setStatus=t=>$("status").textContent=t;
  function draw(){const b=game.board(),el=$("board");el.innerHTML="";for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq="abcdefgh"[c]+(8-r),p=b[r][c],cell=document.createElement("div");cell.className="square "+((r+c)%2?"dark":"light");cell.textContent=p?glyph[p.color][p.type]:"";cell.setAttribute("aria-label",sq+(p?" "+(p.color==="w"?"white ":"black ")+p.type:""));el.append(cell);} $("turnLabel").textContent=(game.turn()==="w"?"White":"Black")+" to move"+(game.in_check()?" · Check":"");}
- function makeWorker(jsText,wasm){const blob=URL.createObjectURL(new Blob([jsText],{type:"text/javascript"})),w=new Worker(blob+"#"+encodeURIComponent(wasm));w._ready=false;w._init=new Promise((resolve,reject)=>{w._readyResolve=resolve;w.onerror=e=>reject(Error(e.message||"Engine worker failed"));});w.onmessage=e=>{const line=String(e.data);if(line==="uciok"){w.postMessage("isready");return;}if(line==="readyok"){w._ready=true;w._readyResolve();return;}if(line.startsWith("info ")&&w._search){const d=line.match(/\bdepth (\d+)/),mp=line.match(/\bmultipv (\d+)/),score=line.match(/\bscore (cp|mate) (-?\d+)/),pv=line.match(/\bpv (.+)$/);if(d&&score&&pv){const item={depth:+d[1],multipv:mp?+mp[1]:1,kind:score[1],score:+score[2],pv:pv[1].trim().split(/\s+/)};w._latest.set(item.multipv,item);}}if(line.startsWith("bestmove")&&w._search){const done=w._search;w._search=null;done([...w._latest.values()].sort((a,b)=>a.multipv-b.multipv));}};w.postMessage("uci");return w;}
- async function loadEngines(){const jf=$("engineJs").files[0],wf=$("engineWasm").files[0];if(!jf||!wf)return;try{destroyEngines();const jsText=await jf.text(),bytes=await wf.arrayBuffer();wasmUrl=URL.createObjectURL(new Blob([bytes],{type:"application/wasm"}));workers=[makeWorker(jsText,wasmUrl),makeWorker(jsText,wasmUrl)];await Promise.all(workers.map(w=>w._init));loaded=true;$("startBtn").disabled=false;setStatus("Both engine workers are ready.");$("whiteState").textContent="Ready";$("blackState").textContent="Ready";}catch(e){loaded=false;setStatus("Engine load failed: "+e.message);destroyEngines();}}
- function destroyEngines(){workers.forEach(w=>w.terminate());workers=[];if(wasmUrl)URL.revokeObjectURL(wasmUrl);wasmUrl=null;loaded=false;}
+ function makeWorker(){const w=new Worker("./engine/stockfish-19-lite-single.js");w._ready=false;w._init=new Promise((resolve,reject)=>{w._readyResolve=resolve;w.onerror=e=>reject(Error(e.message||"Engine worker failed"));});w.onmessage=e=>{const line=String(e.data);if(line==="uciok"){w.postMessage("isready");return;}if(line==="readyok"){w._ready=true;w._readyResolve();return;}if(line.startsWith("info ")&&w._search){const d=line.match(/\bdepth (\d+)/),mp=line.match(/\bmultipv (\d+)/),score=line.match(/\bscore (cp|mate) (-?\d+)/),pv=line.match(/\bpv (.+)$/);if(d&&score&&pv){const item={depth:+d[1],multipv:mp?+mp[1]:1,kind:score[1],score:+score[2],pv:pv[1].trim().split(/\s+/)};w._latest.set(item.multipv,item);}}if(line.startsWith("bestmove")&&w._search){const done=w._search;w._search=null;done([...w._latest.values()].sort((a,b)=>a.multipv-b.multipv));}};w.postMessage("uci");return w;}
+ async function loadEngines(){try{destroyEngines();workers=[makeWorker(),makeWorker()];await Promise.all(workers.map(w=>w._init));loaded=true;$("startBtn").disabled=false;setStatus("Both Stockfish workers are ready.");$("whiteState").textContent="Ready";$("blackState").textContent="Ready";}catch(e){loaded=false;setStatus("Engine load failed: "+e.message);destroyEngines();}}
+ function destroyEngines(){workers.forEach(w=>w.terminate());workers=[];loaded=false;}
  function search(w,fen,depth,multi){return new Promise((resolve,reject)=>{w._latest=new Map();w._search=resolve;w.postMessage("setoption name MultiPV value "+multi);w.postMessage("position fen "+fen);w.postMessage("go depth "+depth);});}
  function applyUci(chess,uci){if(!uci||uci.length<4)return null;return chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});}
  function scoreCp(x){if(x.kind==="mate")return x.score>0?100000-x.score:-100000-x.score;return x.score;}
@@ -62,7 +62,7 @@
  $("copyPgnBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(game.pgn());setStatus("PGN copied.");}catch(e){setStatus("Clipboard unavailable.");}});
  $("copyFenBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(history.map((f,i)=>"Ply "+i+": "+f).join("\n"));setStatus("FEN history copied.");}catch(e){setStatus("Clipboard unavailable.");}});
  ["whiteBias","blackBias","depth","multi","delay","limit"].forEach(id=>$(id).addEventListener("input",()=>$(id+"Out").textContent=$(id).value+(id.includes("Bias")?"%":"")));
- $("engineJs").addEventListener("change",()=>{if($("engineWasm").files[0])loadEngines();});$("engineWasm").addEventListener("change",()=>{if($("engineJs").files[0])loadEngines();});
- $("startBtn").disabled=true;$("stepBtn").disabled=true;draw();
+ 
+ $("startBtn").disabled=true;$("stepBtn").disabled=true;draw();setStatus("Loading Stockfish workers…");loadEngines();
 })();
 </script></body></html>
