@@ -21,6 +21,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Prepare static site and fetch compatible engine
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' ./ _site/
+          mkdir -p _site/engine
+          curl -fL --retry 3 --retry-delay 2 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js -o _site/engine/stockfish-19-lite-single.js
+          curl -fL --retry 3 --retry-delay 2 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm -o _site/engine/stockfish-19-lite-single.wasm
+          test -s _site/engine/stockfish-19-lite-single.js
+          test -s _site/engine/stockfish-19-lite-single.wasm
+
       - name: Enable and configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -29,7 +39,7 @@ jobs:
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     environment:
