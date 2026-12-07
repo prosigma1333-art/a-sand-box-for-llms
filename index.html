@@ -13,7 +13,7 @@
 <div class="controls"><button id="undoBtn" class="secondary">Undo</button><button id="resetBtn" class="secondary">Reset</button><button id="flipBtn" class="secondary">Flip board</button></div><div class="export-controls"><button id="copyPgnBtn" class="secondary">Copy PGN moves</button><button id="copyFenBtn" class="secondary">Copy FEN positions</button><button id="copyUciBtn" class="secondary">Copy UCI moves</button><button id="copyAllBtn" class="secondary">Copy PGN + all FENs</button><span id="copyStatus" class="muted" aria-live="polite"></span></div>
 <label for="fenInput">FEN position</label><div class="fen-row"><input id="fenInput" spellcheck="false" value="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"><button id="loadFenBtn" class="secondary">Load</button></div></div>
 <div class="analysis-panel">
-<div class="engine-load"><strong>Load your Stockfish Lite files</strong><div class="file-row"><label>Engine JavaScript<input id="engineJs" type="file" accept=".js,text/javascript"></label><label>Engine WASM<input id="engineWasm" type="file" accept=".wasm,application/wasm"></label></div><small>Choose the two files you uploaded. They stay in this browser session.</small></div>
+<div class="engine-load"><strong>Stockfish 19 Lite · Single-threaded</strong><small>The engine loads automatically. No manual file selection is required.</small></div>
 <div class="section-head"><div><h2>Search configuration</h2><p>Beam-style exploration, bounded by your device.</p></div></div>
 <div class="config">
 <label>Candidate moves <output id="widthOut">8</output><input id="width" type="range" min="2" max="20" value="8"></label>
