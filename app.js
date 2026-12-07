@@ -5,17 +5,11 @@ let game=new Chess(),gameStartFen=new Chess().fen(),searchRootFen=null,worker=nu
 const setState=(t,ok=false)=>{$("engineState").textContent=t;$("engineState").classList.toggle("ready",ok);};
 async function engine(){
  if(worker){worker.terminate();worker=null;ready=false;}
- const jsFile=$("engineJs").files[0],wasmFile=$("engineWasm").files[0];
- if(!jsFile||!wasmFile){setState("Load both engine files");return;}
  try{
-  const jsText=await jsFile.text(),wasmBytes=await wasmFile.arrayBuffer();
-  if(wasmUrl)URL.revokeObjectURL(wasmUrl);
-  wasmUrl=URL.createObjectURL(new Blob([wasmBytes],{type:"application/wasm"}));
-  const workerBlob=URL.createObjectURL(new Blob([jsText],{type:"text/javascript"}));
-  worker=new Worker(workerBlob+"#"+encodeURIComponent(wasmUrl));
+  worker=new Worker("./engine/stockfish-19-lite-single.js");
   worker.onmessage=e=>handleEngine(String(e.data));
-  worker.onerror=e=>{setState("Engine error");$("progressText").textContent=e.message||"Worker failed to load. Check the selected Stockfish files.";};
-  worker.postMessage("uci");setState("Starting engine…");
+  worker.onerror=e=>{setState("Engine error");$("progressText").textContent=e.message||"Stockfish worker failed to load.";};
+  worker.postMessage("uci");setState("Starting Stockfish 19 Lite…");
  }catch(e){setState("Engine unavailable");$("progressText").textContent=e.message;}
 }
 function handleEngine(line){
@@ -109,7 +103,5 @@ $("resetBtn").addEventListener("click",()=>{if(!busy){game.reset();gameStartFen=
 $("flipBtn").addEventListener("click",()=>{flipped=!flipped;renderBoard();});
 $("loadFenBtn").addEventListener("click",()=>{if(busy)return;try{game=new Chess($("fenInput").value.trim());gameStartFen=game.fen();selected=null;legalTargets=[];renderBoard();}catch(e){alert("Invalid FEN position.");}});
 ["width","depth","plies","budget"].forEach(id=>$(id).addEventListener("input",()=>$(id+"Out").textContent=$(id).value));
-$("engineJs").addEventListener("change",()=>{ready=false;$("analyzeBtn").disabled=true;setState("Select WASM file");});
-$("engineWasm").addEventListener("change",()=>{ready=false;$("analyzeBtn").disabled=true;if($("engineJs").files[0])engine();});
-renderBoard();setState("Load both engine files");
+renderBoard();setState("Loading Stockfish…");engine();
 })();
