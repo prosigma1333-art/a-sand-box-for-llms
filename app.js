@@ -101,6 +101,7 @@ async function copyText(value){try{await navigator.clipboard.writeText(value);$(
 function positionHistory(){const replay=new Chess(gameStartFen),positions=[replay.fen()];for(const move of game.history({verbose:true})){replay.move(move);positions.push(replay.fen());}return positions;}
 $("copyPgnBtn").addEventListener("click",()=>{const pgn=game.pgn()||"[No moves played yet]";copyText(gameStartFen===new Chess().fen()?pgn:'[SetUp "1"]\\n[FEN "'+gameStartFen+'"]\\n\\n'+pgn);});
 $("copyFenBtn").addEventListener("click",()=>copyText(positionHistory().map((fen,i)=>"Ply "+i+": "+fen).join("\n")));
+$("copyUciBtn").addEventListener("click",()=>copyText(game.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||"")).join(" ")));
 $("copyAllBtn").addEventListener("click",()=>copyText("PGN\n"+(game.pgn()||"[No moves played yet]")+"\n\nFEN positions\n"+positionHistory().map((fen,i)=>"Ply "+i+": "+fen).join("\n")));
 $("analyzeBtn").addEventListener("click",runSearch);$("stopBtn").addEventListener("click",stopSearch);
 $("undoBtn").addEventListener("click",()=>{if(!busy){game.undo();selected=null;legalTargets=[];renderBoard();}});
