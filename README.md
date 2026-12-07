@@ -13,6 +13,13 @@ The engine runs locally in a Web Worker. The selected files stay in browser memo
 
 The app uses chess.js 0.10.3 from cdnjs for legal move generation and board state. Internet access is required for that script.
 
+## Game replay and notation export
+
+- Each candidate line has a **Watch game** link that opens `viewer.html` and lets you step through the line.
+- **PGN** (Portable Game Notation) exports the moves in readable chess notation.
+- **FEN** (Forsyth–Edwards Notation) exports the complete board state, including side to move, castling rights, en-passant square, and move counters. The FEN export includes the starting position and every position after a move.
+- The combined export copies PGN plus the full FEN position history.
+
 ## Search design
 
 - Stockfish MultiPV generates candidate continuations.
