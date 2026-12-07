@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brilliant Hunt — Chess Search Lab</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body><main class="shell">
+<header><div><p class="eyebrow">STOCKFISH 19 LITE · SEARCH LAB</p><h1>Brilliant Hunt</h1><p class="sub">Explore candidate continuations and identify sound sacrifice opportunities.</p></div><span id="engineState" class="state">Engine offline</span></header>
+<section class="layout">
+<div class="board-panel"><div class="board-head"><strong>Position</strong><span id="turnLabel">White to move</span></div><div id="board" class="board" aria-label="Chess board"></div>
+<div class="controls"><button id="undoBtn" class="secondary">Undo</button><button id="resetBtn" class="secondary">Reset</button><button id="flipBtn" class="secondary">Flip board</button></div>
+<label for="fenInput">FEN position</label><div class="fen-row"><input id="fenInput" spellcheck="false" value="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"><button id="loadFenBtn" class="secondary">Load</button></div></div>
+<div class="analysis-panel">
+<div class="engine-load"><strong>Load your Stockfish Lite files</strong><div class="file-row"><label>Engine JavaScript<input id="engineJs" type="file" accept=".js,text/javascript"></label><label>Engine WASM<input id="engineWasm" type="file" accept=".wasm,application/wasm"></label></div><small>Choose the two files you uploaded. They stay in this browser session.</small></div>
+<div class="section-head"><div><h2>Search configuration</h2><p>Beam-style exploration, bounded by your device.</p></div></div>
+<div class="config">
+<label>Candidate moves <output id="widthOut">8</output><input id="width" type="range" min="2" max="20" value="8"></label>
+<label>Search depth <output id="depthOut">16</output><input id="depth" type="range" min="8" max="24" value="16"></label>
+<label>Tree plies <output id="pliesOut">4</output><input id="plies" type="range" min="1" max="8" value="4"></label>
+<label>Node budget <output id="budgetOut">500</output><input id="budget" type="range" min="25" max="2000" step="25" value="500"></label></div>
+<div class="actions"><button id="analyzeBtn" class="primary" disabled>Find brilliant-like ideas</button><button id="stopBtn" class="secondary" disabled>Stop</button></div>
+<div class="progress-wrap"><div id="progressBar"></div></div><p id="progressText" class="muted">Load both engine files to begin.</p>
+<div class="results-head"><h2>Candidate moves</h2><span id="resultCount" class="muted">0 found</span></div><div id="results" class="results"><p class="empty">Search results will appear here.</p></div>
+<div class="note"><strong>How “brilliant-like” is scored</strong><p>The engine highlights material-sacrifice candidates that remain close to the top engine evaluation. This is an explicit heuristic, not Chess.com’s proprietary Brilliant label.</p></div>
+</div></section>
+<section class="tree-panel"><div class="results-head"><h2>Explored continuations</h2><span id="treeCount" class="muted">0 positions explored</span></div><div id="tree" class="tree"><p class="empty">The search tree appears after analysis.</p></div></section>
+<footer>Analysis runs locally in your browser. High depths and large budgets can take substantial time. This is a bounded search, not a literal enumeration of billions of games.</footer>
+</main><script src="./app.js"></script></body></html>
