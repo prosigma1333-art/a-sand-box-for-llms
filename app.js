@@ -50,7 +50,7 @@ function renderBoard(){
   if(ci===0){const coord=document.createElement("span");coord.className="coords";coord.textContent=8-r;el.append(coord);}
   el.addEventListener("click",()=>clickSquare(sq));board.append(el);
  }));
- $("turnLabel").textContent=(game.turn()==="w"?"White":"Black")+" to move"+(game.isCheck()?" · Check":"");$("fenInput").value=game.fen();
+ $("turnLabel").textContent=(game.turn()==="w"?"White":"Black")+" to move"+(game.in_check()?" · Check":"");$("fenInput").value=game.fen();
 }
 function clickSquare(sq){
  if(busy)return;const piece=game.get(sq);
