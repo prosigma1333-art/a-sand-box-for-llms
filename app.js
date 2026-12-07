@@ -99,7 +99,7 @@ async function runSearch(){
 function stopSearch(){searchToken++;if(worker)worker.postMessage("stop");if(cancelActive)cancelActive();busy=false;$("analyzeBtn").disabled=!ready;$("stopBtn").disabled=true;$("progressText").textContent="Search stopped.";}
 async function copyText(value){try{await navigator.clipboard.writeText(value);$("copyStatus").textContent="Copied to clipboard.";}catch(e){const area=document.createElement("textarea");area.value=value;document.body.append(area);area.select();document.execCommand("copy");area.remove();$("copyStatus").textContent="Copied to clipboard.";}}
 function positionHistory(){const replay=new Chess(gameStartFen),positions=[replay.fen()];for(const move of game.history({verbose:true})){replay.move(move);positions.push(replay.fen());}return positions;}
-$("copyPgnBtn").addEventListener("click",()=>copyText(game.pgn()||"[No moves played yet]"));
+$("copyPgnBtn").addEventListener("click",()=>{const pgn=game.pgn()||"[No moves played yet]";copyText(gameStartFen===new Chess().fen()?pgn:'[SetUp "1"]\\n[FEN "'+gameStartFen+'"]\\n\\n'+pgn);});
 $("copyFenBtn").addEventListener("click",()=>copyText(positionHistory().map((fen,i)=>"Ply "+i+": "+fen).join("\n")));
 $("copyAllBtn").addEventListener("click",()=>copyText("PGN\n"+(game.pgn()||"[No moves played yet]")+"\n\nFEN positions\n"+positionHistory().map((fen,i)=>"Ply "+i+": "+fen).join("\n")));
 $("analyzeBtn").addEventListener("click",runSearch);$("stopBtn").addEventListener("click",stopSearch);
