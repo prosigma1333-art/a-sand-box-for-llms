@@ -26,6 +26,8 @@ jobs:
           mkdir -p _site
           rsync -a --exclude='.git' --exclude='.github' ./ _site/
           mkdir -p _site/engine
+          curl -fL --retry 3 --retry-delay 2 https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js -o _site/chess.min.js
+          test -s _site/chess.min.js
           curl -fL --retry 3 --retry-delay 2 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js -o _site/engine/stockfish-19-lite-single.js
           curl -fL --retry 3 --retry-delay 2 https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm -o _site/engine/stockfish-19-lite-single.wasm
           test -s _site/engine/stockfish-19-lite-single.js
